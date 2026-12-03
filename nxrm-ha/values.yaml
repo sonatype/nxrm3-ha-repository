@@ -22,8 +22,8 @@ serviceAccount:
   # For AWS EKS with Secrets Manager or ExternalDNS using IRSA, set:
   # annotations:
   #   eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/nxrm-nexus-role
-  # For AWS EKS Pod Identity, leave annotations empty, set secret.aws.usePodIdentity to true
-  # and create a pod identity association for this service account instead.
+  # For AWS EKS Pod Identity, leave annotations empty and set secret.aws.usePodIdentity to true.
+  # Then create a pod identity association for this service account instead of using IRSA.
 azure:
   enabled: false  #set to true to enable azure specific yamls/snippets
   keyvault:

@@ -370,10 +370,10 @@ The AWS provider for the Secret Store CSI Driver authenticates as the service ac
       eksctl create addon --name eks-pod-identity-agent --cluster <cluster-name> --region <region>
       ```
     * Make sure your IAM role's trust policy allows the `pods.eks.amazonaws.com` service principal to call `sts:AssumeRole` and `sts:TagSession`.
-    * Associate the IAM role with the Nexus Repository service account. The namespace and service account name must match `namespaces.nexusNs.name` and `serviceAccount.name`:
+    * Associate the IAM role with the Nexus Repository service account. `<namespace>` must match `namespaces.nexusNs.name` (default `nexusrepo`) and `<service-account-name>` must match `serviceAccount.name` (default `nexus-repository-deployment-sa`):
       ```shell
       aws eks create-pod-identity-association --cluster-name <cluster-name> \
-        --namespace nexusrepo --service-account nexus-repository-deployment-sa \
+        --namespace <namespace> --service-account <service-account-name> \
         --role-arn <your role arn>
       ```
     * Set `serviceAccount.enabled` to `true` and don't add the `eks.amazonaws.com/role-arn` annotation.
