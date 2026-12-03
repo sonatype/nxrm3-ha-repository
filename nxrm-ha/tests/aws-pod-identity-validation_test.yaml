@@ -1,0 +1,69 @@
+suite: test aws pod identity validation
+templates:
+  - validate.yaml
+release:
+  name: "test-release"
+  namespace: "test-namespace"
+chart:
+  version: "latest"
+  appVersion: "latest"
+tests:
+  - it: should not fail when aws pod identity is enabled on its own
+    set:
+      aws.secretmanager.enabled: true
+      secret.aws.usePodIdentity: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should fail when aws pod identity is enabled together with azure key vault
+    set:
+      aws.secretmanager.enabled: true
+      azure.keyvault.enabled: true
+      secret.aws.usePodIdentity: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "secret.aws.usePodIdentity cannot be used when azure.keyvault.enabled is also true — the SecretProviderClass supports one provider. Enable either aws.secretmanager or azure.keyvault"
+
+  - it: should not fail for aws and azure both enabled when aws pod identity is off (existing behaviour)
+    set:
+      aws.secretmanager.enabled: true
+      azure.keyvault.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should accept preferredAddressType ipv4
+    set:
+      aws.secretmanager.enabled: true
+      secret.aws.usePodIdentity: true
+      secret.aws.preferredAddressType: ipv4
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should accept preferredAddressType in any case, as the AWS provider does
+    set:
+      aws.secretmanager.enabled: true
+      secret.aws.usePodIdentity: true
+      secret.aws.preferredAddressType: IPv6
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should fail for an invalid preferredAddressType
+    set:
+      aws.secretmanager.enabled: true
+      secret.aws.usePodIdentity: true
+      secret.aws.preferredAddressType: ip4
+    asserts:
+      - failedTemplate:
+          errorMessage: "secret.aws.preferredAddressType must be ipv4 or ipv6 (got \"ip4\"). Leave it empty to let the AWS provider choose"
+
+  - it: should ignore preferredAddressType when aws pod identity is off
+    set:
+      aws.secretmanager.enabled: true
+      secret.aws.preferredAddressType: ip4
+    asserts:
+      - hasDocuments:
+          count: 0
