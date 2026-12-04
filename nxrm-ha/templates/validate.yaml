@@ -28,6 +28,17 @@
   {{- end }}
 {{- end }}
 
+{{- if and .Values.aws.secretmanager.enabled .Values.secret.aws.usePodIdentity }}
+  {{- if .Values.azure.keyvault.enabled }}
+    {{- fail "secret.aws.usePodIdentity cannot be used when azure.keyvault.enabled is also true — the SecretProviderClass supports one provider. Enable either aws.secretmanager or azure.keyvault" }}
+  {{- end }}
+  {{- with .Values.secret.aws.preferredAddressType }}
+    {{- if not (has (lower .) (list "ipv4" "ipv6")) }}
+      {{- fail (printf "secret.aws.preferredAddressType must be ipv4 or ipv6 (got %q). Leave it empty to let the AWS provider choose" .) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
 {{- if .Values.hpa.enabled }}
   {{- if not .Values.statefulset.clustered }}
     {{- fail "hpa.enabled requires statefulset.clustered to be true — HPA is only supported in clustered mode" }}
